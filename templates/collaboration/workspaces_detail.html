@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="workspace-header" style="margin-bottom: 2rem;">
+    <div class="card" style="margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                    <span style="font-size: 2rem;">💬</span>
+                    <h1 style="color: #333;">{{ workspace.name }}</h1>
+                </div>
+                <p style="color: #666; line-height: 1.6; margin-bottom: 1rem;">{{ workspace.description }}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                    <span style="background: rgba(102,126,234,0.1); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; color: #667eea;">
+                        👤 Created by: {{ workspace.created_by.username }}
+                    </span>
+                    <span style="background: rgba(102,126,234,0.1); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; color: #667eea;">
+                        📅 {{ workspace.created_at|date:"F j, Y" }}
+                    </span>
+                    <span style="background: rgba(102,126,234,0.1); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem; color: #667eea;">
+                        👥 {{ workspace.members.count }} members
+                    </span>
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="showInviteModal()">➕ Invite Members</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e0e0e0;">
+    <button onclick="showTab('documents')" id="tabDocuments" class="tab-btn active" style="padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-weight: 500; color: #667eea; border-bottom: 2px solid #667eea;">
+        📄 Documents
+    </button>
+    <button onclick="showTab('members')" id="tabMembers" class="tab-btn" style="padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-weight: 500; color: #666;">
+        👥 Members
+    </button>
+    <button onclick="showTab('activities')" id="tabActivities" class="tab-btn" style="padding: 0.75rem 1.5rem; background: none; border: none; cursor: pointer; font-weight: 500; color: #666;">
+        📊 Activities
+    </button>
+</div>
+
+<!-- Documents Tab -->
+<div id="documentsTab" class="tab-content">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <h3 style="color: #333;">📁 Workspace Documents</h3>
+            <button class="btn btn-primary" onclick="showUploadModal()">📤 Upload Document</button>
+        </div>
+        
+        {% if workspace.documents.all %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for doc in workspace.documents.all %}
+            <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem; transition: all 0.3s;" onmouseover="this.style.borderColor='#667eea'">
+                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span style="font-size: 1.5rem;">
+                                {% if doc.document_type == 'FIELD_NOTE' %}📝
+                                {% elif doc.document_type == 'DRAFT' %}📄
+                                {% else %}📊{% endif %}
+                            </span>
+                            <h4 style="color: #333;">{{ doc.title }}</h4>
+                        </div>
+                        <p style="color: #999; font-size: 0.875rem; margin-bottom: 0.5rem;">
+                            Uploaded by {{ doc.uploaded_by.username }} • {{ doc.created_at|timesince }} ago
+                        </p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <span style="background: #f0f0f0; padding: 0.25rem 0.5rem; border-radius: 5px; font-size: 0.75rem;">
+                                {{ doc.get_document_type_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{{ doc.file.url }}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">📥 Download</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem;">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">📭</div>
+            <p style="color: #999;">No documents yet. Upload the first document!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Members Tab -->
+<div id="membersTab" class="tab-content" style="display: none;">
+    <div class="card">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">👥 Team Members</h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+            {% for member in workspace.members.all %}
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid #e0e0e0; border-radius: 10px;">
+                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.25rem;">
+                                    {{ member.username|first|upper }}
+                </div>
+                <div>
+                    <h4 style="color: #333;">{{ member.username }}</h4>
+                    <p style="color: #999; font-size: 0.875rem;">{{ member.email }}</p>
+                    {% if member == workspace.created_by %}
+                        <span style="background: #667eea; color: white; padding: 0.125rem 0.5rem; border-radius: 5px; font-size: 0.75rem;">Owner</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Activities Tab -->
+<div id="activitiesTab" class="tab-content" style="display: none;">
+    <div class="card">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">📊 Recent Activities</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for doc in workspace.documents.all|slice:":10" %}
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem; border-bottom: 1px solid #e0e0e0;">
+                <span style="font-size: 1.5rem;">📄</span>
+                <div style="flex: 1;">
+                    <p style="color: #666;">
+                        <strong>{{ doc.uploaded_by.username }}</strong> uploaded document 
+                        <strong>"{{ doc.title }}"</strong>
+                    </p>
+                    <p style="color: #999; font-size: 0.75rem;">{{ doc.created_at|timesince }} ago</p>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color: #999; text-align: center; padding: 2rem;">No activities yet</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Upload Document Modal -->
+<div id="uploadModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="card" style="max-width: 500px; margin: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="color: #333;">Upload Document</h2>
+            <button onclick="hideUploadModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data" action="/collaboration/{{ workspace.id }}/upload/">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Title</label>
+                <input type="text" name="title" required style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Document Type</label>
+                <select name="document_type" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+                    <option value="FIELD_NOTE">📝 Field Note</option>
+                    <option value="DRAFT">📄 Draft Publication</option>
+                    <option value="REPORT">📊 Interim Report</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">File</label>
+                <input type="file" name="file" required style="width: 100%; padding: 0.5rem;">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Upload Document</button>
+        </form>
+    </div>
+</div>
+
+<!-- Invite Members Modal -->
+<div id="inviteModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="card" style="max-width: 500px; margin: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="color: #333;">Invite Members</h2>
+            <button onclick="hideInviteModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+        
+        <form method="POST" action="/collaboration/{{ workspace.id }}/invite/">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Username to Invite</label>
+                <input type="text" name="username" required style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;" placeholder="Enter username">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Send Invitation</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        // Hide all tabs
+        document.getElementById('documentsTab').style.display = 'none';
+        document.getElementById('membersTab').style.display = 'none';
+        document.getElementById('activitiesTab').style.display = 'none';
+        
+        // Remove active class from all tab buttons
+        document.getElementById('tabDocuments').classList.remove('active');
+        document.getElementById('tabMembers').classList.remove('active');
+        document.getElementById('tabActivities').classList.remove('active');
+        document.getElementById('tabDocuments').style.color = '#666';
+        document.getElementById('tabMembers').style.color = '#666';
+        document.getElementById('tabActivities').style.color = '#666';
+        document.getElementById('tabDocuments').style.borderBottom = 'none';
+        document.getElementById('tabMembers').style.borderBottom = 'none';
+        document.getElementById('tabActivities').style.borderBottom = 'none';
+        
+        // Show selected tab
+        if (tabName === 'documents') {
+            document.getElementById('documentsTab').style.display = 'block';
+            document.getElementById('tabDocuments').classList.add('active');
+            document.getElementById('tabDocuments').style.color = '#667eea';
+            document.getElementById('tabDocuments').style.borderBottom = '2px solid #667eea';
+        } else if (tabName === 'members') {
+            document.getElementById('membersTab').style.display = 'block';
+            document.getElementById('tabMembers').classList.add('active');
+            document.getElementById('tabMembers').style.color = '#667eea';
+            document.getElementById('tabMembers').style.borderBottom = '2px solid #667eea';
+        } else {
+            document.getElementById('activitiesTab').style.display = 'block';
+            document.getElementById('tabActivities').classList.add('active');
+            document.getElementById('tabActivities').style.color = '#667eea';
+            document.getElementById('tabActivities').style.borderBottom = '2px solid #667eea';
+        }
+    }
+    
+    function showUploadModal() {
+        document.getElementById('uploadModal').style.display = 'flex';
+    }
+    
+    function hideUploadModal() {
+        document.getElementById('uploadModal').style.display = 'none';
+    }
+    
+    function showInviteModal() {
+        document.getElementById('inviteModal').style.display = 'flex';
+    }
+    
+    function hideInviteModal() {
+        document.getElementById('inviteModal').style.display = 'none';
+    }
+    
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        const uploadModal = document.getElementById('uploadModal');
+        const inviteModal = document.getElementById('inviteModal');
+        if (event.target == uploadModal) {
+            uploadModal.style.display = 'none';
+        }
+        if (event.target == inviteModal) {
+            inviteModal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

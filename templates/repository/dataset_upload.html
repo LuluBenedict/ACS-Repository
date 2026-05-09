@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 3rem;">📤</div>
+        <h1 style="color: #333; margin-top: 0.5rem;">Upload Dataset</h1>
+        <p style="color: #666;">Share your research data with the community</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">📝 Title *</label>
+            <input type="text" 
+                   name="title" 
+                   required
+                   style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem;"
+                   onfocus="this.style.borderColor='#667eea'; this.style.outline='none'"
+                   placeholder="Enter dataset title">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">📄 Description *</label>
+            <textarea name="description" 
+                      rows="5" 
+                      required
+                      style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem; resize: vertical;"
+                      onfocus="this.style.borderColor='#667eea'; this.style.outline='none'"
+                      placeholder="Describe your dataset..."></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">🌍 Domain</label>
+            <select name="domain" 
+                    style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem; background: white;">
+                <option value="WATER">💧 Urban Water Management</option>
+                <option value="ENERGY">⚡ Energy Systems</option>
+                <option value="WASTE">♻️ Waste Management</option>
+                <option value="TRANSPORT">🚗 Transport & Mobility</option>
+                <option value="FOOD">🌾 Food Systems</option>
+                <option value="BIODIVERSITY">🦋 Biodiversity</option>
+                <option value="GOVERNANCE">🏛️ Governance & Policy</option>
+            </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">🔑 Keywords</label>
+            <input type="text" 
+                   name="keywords" 
+                   style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem;"
+                   placeholder="climate, urban, water, sustainability">
+            <small style="display: block; margin-top: 0.25rem; color: #999;">Separate keywords with commas</small>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">📎 File *</label>
+            <div style="border: 2px dashed #e0e0e0; border-radius: 10px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s;"
+                 onmouseover="this.style.borderColor='#667eea'; this.style.background='#f8f9fa'"
+                 onmouseout="this.style.borderColor='#e0e0e0'; this.style.background='white'">
+                <input type="file" name="file" required style="display: none;" id="fileInput">
+                <label for="fileInput" style="cursor: pointer;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📁</div>
+                    <p style="color: #667eea; font-weight: 500;">Click to select file</p>
+                    <p style="color: #999; font-size: 0.875rem;">Supported: CSV, Excel, ZIP, PDF (Max 50MB)</p>
+                </label>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">🚀 Upload Dataset</button>
+            <a href="/repository/" class="btn btn-secondary" style="flex: 1; text-align: center;">❌ Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Display selected file name
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            const label = document.querySelector('label[for="fileInput"]');
+            label.innerHTML = `<div style="font-size: 2rem;">✅</div>
+                               <p style="color: #28a745; font-weight: 500;">${fileName}</p>
+                               <p style="color: #999; font-size: 0.875rem;">Click to change file</p>`;
+        }
+    });
+</script>
+{% endblock %}

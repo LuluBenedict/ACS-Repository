@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <h1 style="color: #333;">📁 Research Datasets</h1>
+        <a href="/repository/upload/" class="btn btn-primary">➕ Upload New Dataset</a>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; border-bottom: 2px solid #e0e0e0;">
+                    <th style="padding: 1rem; text-align: left;">Title</th>
+                    <th style="padding: 1rem; text-align: left;">Domain</th>
+                    <th style="padding: 1rem; text-align: left;">Uploaded By</th>
+                    <th style="padding: 1rem; text-align: left;">Downloads</th>
+                    <th style="padding: 1rem; text-align: left;">Date</th>
+                    <th style="padding: 1rem; text-align: left;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dataset in datasets %}
+                <tr style="border-bottom: 1px solid #e0e0e0; transition: background 0.3s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='white'">
+                    <td style="padding: 1rem;">
+                        <strong>{{ dataset.title }}</strong>
+                        <br>
+                        <small style="color: #999;">{{ dataset.description|truncatechars:60 }}</small>
+                    </td>
+                    <td style="padding: 1rem;">
+                        <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                            {{ dataset.get_domain_display|default:dataset.domain }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem;">{{ dataset.uploaded_by.username }}</td>
+                    <td style="padding: 1rem; text-align: center;">{{ dataset.downloads|default:"0" }}</td>
+                    <td style="padding: 1rem;">{{ dataset.created_at|date:"Y-m-d" }}</td>
+                    <td style="padding: 1rem;">
+                        <a href="/repository/{{ dataset.id }}/" style="color: #667eea; text-decoration: none;">View Details →</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 3rem; color: #999;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                        <p>No datasets uploaded yet.</p>
+                        <a href="/repository/upload/" class="btn btn-primary" style="margin-top: 1rem;">Upload First Dataset</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
