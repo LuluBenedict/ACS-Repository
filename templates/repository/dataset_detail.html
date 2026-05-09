@@ -6,36 +6,36 @@
         <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
             <div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-                    <span style="font-size: 2.5rem;">📊</span>
+                    <span style="font-size: 2.5rem;"></span>
                     <h1 style="color: #333;">{{ dataset.title }}</h1>
                 </div>
                 <p style="color: #666; line-height: 1.6; margin-bottom: 1rem;">{{ dataset.description }}</p>
             </div>
             <div style="display: flex; gap: 0.5rem;">
-                <a href="{{ dataset.file.url }}" class="btn btn-primary">📥 Download Dataset</a>
+                <a href="{{ dataset.file.url }}" class="btn btn-primary">Download Dataset</a>
             </div>
         </div>
         
         <!-- Metadata Grid -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e0e0e0;">
             <div>
-                <span style="color: #999; font-size: 0.875rem;">🏷️ Domain</span>
+                <span style="color: #999; font-size: 0.875rem;">Domain</span>
                 <p style="color: #333; font-weight: 500;">{{ dataset.get_domain_display|default:dataset.domain }}</p>
             </div>
             <div>
-                <span style="color: #999; font-size: 0.875rem;">👤 Uploaded By</span>
+                <span style="color: #999; font-size: 0.875rem;">Uploaded By</span>
                 <p style="color: #333; font-weight: 500;">{{ dataset.uploaded_by.username }}</p>
             </div>
             <div>
-                <span style="color: #999; font-size: 0.875rem;">📅 Upload Date</span>
+                <span style="color: #999; font-size: 0.875rem;">Upload Date</span>
                 <p style="color: #333; font-weight: 500;">{{ dataset.created_at|date:"F j, Y, g:i a" }}</p>
             </div>
             <div>
-                <span style="color: #999; font-size: 0.875rem;">📥 Downloads</span>
+                <span style="color: #999; font-size: 0.875rem;">Downloads</span>
                 <p style="color: #333; font-weight: 500;">{{ dataset.downloads|default:"0" }} times</p>
             </div>
             <div>
-                <span style="color: #999; font-size: 0.875rem;">📄 File Size</span>
+                <span style="color: #999; font-size: 0.875rem;">File Size</span>
                 <p style="color: #333; font-weight: 500;">
                     {% if dataset.file.size %}
                         {{ dataset.file.size|filesizeformat }}
@@ -45,7 +45,7 @@
                 </p>
             </div>
             <div>
-                <span style="color: #999; font-size: 0.875rem;">🔑 Keywords</span>
+                <span style="color: #999; font-size: 0.875rem;">Keywords</span>
                 <p style="color: #333; font-weight: 500;">{{ dataset.keywords|default:"No keywords" }}</p>
             </div>
         </div>
@@ -54,17 +54,17 @@
 
 <!-- Actions Section -->
 <div class="card" style="margin-bottom: 1.5rem;">
-    <h3 style="color: #333; margin-bottom: 1rem;">🚀 Actions</h3>
+    <h3 style="color: #333; margin-bottom: 1rem;">Actions</h3>
     <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="{{ dataset.file.url }}" class="btn btn-primary">⬇️ Download File</a>
-        <button onclick="copyCitation()" class="btn btn-secondary">📋 Copy Citation</button>
-        <a href="/repository/" class="btn btn-secondary">🔙 Back to Datasets</a>
+        <a href="{{ dataset.file.url }}" class="btn btn-primary">Download File</a>
+        <button onclick="copyCitation()" class="btn btn-secondary">Copy Citation</button>
+        <a href="/repository/" class="btn btn-secondary">Back to Datasets</a>
     </div>
 </div>
 
 <!-- Citation Section -->
 <div class="card">
-    <h3 style="color: #333; margin-bottom: 1rem;">📚 How to Cite</h3>
+    <h3 style="color: #333; margin-bottom: 1rem;">How to Cite</h3>
     <div style="background: #f8f9fa; padding: 1rem; border-radius: 10px; border-left: 4px solid #667eea;">
         <p id="citationText" style="color: #666; font-style: italic; margin-bottom: 0.5rem;">
             {{ dataset.uploaded_by.username }} ({{ dataset.created_at|date:"Y" }}). 
@@ -72,24 +72,24 @@
             ACS Research Hub. {{ dataset.domain }} Domain.
             {% if dataset.doi %}DOI: {{ dataset.doi }}{% endif %}
         </p>
-        <button onclick="copyCitation()" style="background: none; border: none; color: #667eea; cursor: pointer;">📋 Copy to Clipboard</button>
+        <button onclick="copyCitation()" style="background: none; border: none; color: #667eea; cursor: pointer;">Copy to Clipboard</button>
     </div>
 </div>
 
-<!-- Related Datasets Section -->
+<!-- Related Repositories Section -->
 <div class="card">
-    <h3 style="color: #333; margin-bottom: 1rem;">🔗 Related Datasets</h3>
+    <h3 style="color: #333; margin-bottom: 1rem;">Related Repositories</h3>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
         {% for related in related_datasets %}
         <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem;">
-            <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📁</div>
+            <div style="font-size: 1.5rem; margin-bottom: 0.5rem;"></div>
             <h4 style="color: #333; margin-bottom: 0.25rem;">
                 <a href="/repository/{{ related.id }}/" style="color: #333; text-decoration: none;">{{ related.title }}</a>
             </h4>
             <p style="color: #999; font-size: 0.875rem;">{{ related.uploaded_by.username }}</p>
         </div>
         {% empty %}
-        <p style="color: #999; grid-column: 1/-1; text-align: center;">No related datasets found</p>
+        <p style="color: #999; grid-column: 1/-1; text-align: center;">No related repositories found</p>
         {% endfor %}
     </div>
 </div>
@@ -98,9 +98,9 @@
     function copyCitation() {
         const citationText = document.getElementById('citationText').innerText;
         navigator.clipboard.writeText(citationText).then(function() {
-            alert('✅ Citation copied to clipboard!');
+            alert('Citation copied to clipboard!');
         }, function() {
-            alert('❌ Failed to copy citation');
+            alert('Failed to copy citation');
         });
     }
 </script>

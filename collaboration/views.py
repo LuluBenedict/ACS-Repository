@@ -1,13 +1,87 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Workspace
+from django.contrib import messages
+from .models import Workspace, Document
+from django.contrib.auth.models import User
 
 @login_required
 def workspace_list(request):
+    # Get workspaces where user is a member
     workspaces = Workspace.objects.filter(members=request.user)
-    return render(request, 'collaboration/workspaces.html', {'workspaces': workspaces})
+    return render(request, 'collaboration/workspace_list.html', {'workspaces': workspaces})
+
+@login_required
+def create_workspace(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        iuc_domain = request.POST.get('iuc_domain', 'WATER')
+        
+        if name:
+            workspace = Workspace.objects.create(
+                name=name,
+                description=description,
+                iuc_domain=iuc_domain,
+                created_by=request.user
+            )
+            # Add creator as member
+            workspace.members.add(request.user)
+            messages.success(request, f'Workspace "{name}" created successfully!')
+            return redirect('/collaboration/')
+        else:
+            messages.error(request, 'Workspace name is required')
+    
+    return redirect('/collaboration/')
 
 @login_required
 def workspace_detail(request, pk):
-    workspace = Workspace.objects.get(pk=pk)
+    workspace = get_object_or_404(Workspace, pk=pk)
+    
+    # Check if user is a member
+    if request.user not in workspace.members.all() and request.user != workspace.created_by:
+        messages.error(request, 'You do not have access to this workspace')
+        return redirect('/collaboration/')
+    
     return render(request, 'collaboration/workspace_detail.html', {'workspace': workspace})
+
+@login_required
+def upload_document(request, pk):
+    workspace = get_object_or_404(Workspace, pk=pk)
+    
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        document_type = request.POST.get('document_type')
+        file = request.FILES.get('file')
+        
+        if title and file:
+            document = Document.objects.create(
+                workspace=workspace,
+                title=title,
+                document_type=document_type,
+                file=file,
+                uploaded_by=request.user
+            )
+            messages.success(request, f'Document "{title}" uploaded successfully!')
+        else:
+            messages.error(request, 'Please provide title and file')
+    
+    return redirect(f'/collaboration/{pk}/')
+
+@login_required
+def invite_member(request, pk):
+    workspace = get_object_or_404(Workspace, pk=pk)
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        
+        try:
+            user = User.objects.get(username=username)
+            if user not in workspace.members.all():
+                workspace.members.add(user)
+                messages.success(request, f'{username} has been added to the workspace!')
+            else:
+                messages.info(request, f'{username} is already a member')
+        except User.DoesNotExist:
+            messages.error(request, f'User "{username}" does not exist')
+    
+    return redirect(f'/collaboration/{pk}/')

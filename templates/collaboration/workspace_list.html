@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="color: #333; margin-bottom: 0.5rem;">Collaboration Workspaces</h1>
+            <p style="color: #666;">Work together with researchers across different domains</p>
+        </div>
+        <button class="btn btn-primary" onclick="showCreateWorkspaceModal()">Create New Workspace</button>
+    </div>
+
+    {% if workspaces %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+        {% for workspace in workspaces %}
+        <div class="card" style="padding: 1.5rem; transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                <div style="font-size: 2.5rem;"></div>
+                <span style="background: rgba(102, 126, 234, 0.1); color: #667eea; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">
+                    {{ workspace.created_at|timesince }} ago
+                </span>
+            </div>
+            
+            <h3 style="color: #333; margin-bottom: 0.5rem;">
+                <a href="/collaboration/{{ workspace.id }}/" style="color: #333; text-decoration: none;">
+                    {{ workspace.name }}
+                </a>
+            </h3>
+            
+            <p style="color: #666; margin-bottom: 1rem; line-height: 1.5;">
+                {{ workspace.description|truncatechars:100 }}
+            </p>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e0e0e0; padding-top: 1rem; margin-top: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="color: #999;"></span>
+                    <span style="color: #666; font-size: 0.875rem;">{{ workspace.members.count }} members</span>
+                </div>
+                <a href="/collaboration/{{ workspace.id }}/" style="color: #667eea; text-decoration: none; font-weight: 500;">
+                    Enter Workspace →
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1rem;"></div>
+        <h3 style="color: #333; margin-bottom: 0.5rem;">No Workspaces Yet</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Create your first workspace to start collaborating</p>
+        <button class="btn btn-primary" onclick="showCreateWorkspaceModal()">Create Workspace</button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Create Workspace Modal -->
+<div id="createWorkspaceModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="card" style="max-width: 500px; margin: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="color: #333;">Create New Workspace</h2>
+            <button onclick="hideCreateWorkspaceModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+        
+        <form method="POST" action="/collaboration/create/">
+            {% csrf_token %}
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Workspace Name</label>
+                <input type="text" name="name" required style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Description</label>
+                <textarea name="description" rows="4" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;"></textarea>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Domain</label>
+                <select name="iuc_domain" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+                    <option value="WATER">Urban Water Management</option>
+                    <option value="ENERGY">Energy Systems</option>
+                    <option value="WASTE">Waste Management</option>
+                    <option value="TRANSPORT">Transport & Mobility</option>
+                    <option value="FOOD">Food Systems</option>
+                    <option value="BIODIVERSITY">Biodiversity</option>
+                    <option value="GOVERNANCE">Governance & Policy</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Workspace</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showCreateWorkspaceModal() {
+        document.getElementById('createWorkspaceModal').style.display = 'flex';
+    }
+    
+    function hideCreateWorkspaceModal() {
+        document.getElementById('createWorkspaceModal').style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('createWorkspaceModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

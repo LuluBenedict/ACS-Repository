@@ -12,25 +12,25 @@
 <!-- Stats Section -->
 <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
     <div class="card" style="text-align: center;">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📊</div>
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;"></div>
         <div class="stat-number" style="font-size: 2.5rem; font-weight: bold; color: #667eea;">{{ total_datasets|default:"0" }}</div>
         <p style="color: #666; margin-top: 0.5rem;">Total Datasets</p>
     </div>
     
     <div class="card" style="text-align: center;">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🤝</div>
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;"></div>
         <div class="stat-number" style="font-size: 2.5rem; font-weight: bold; color: #667eea;">{{ total_workspaces|default:"0" }}</div>
         <p style="color: #666; margin-top: 0.5rem;">Active Workspaces</p>
     </div>
     
     <div class="card" style="text-align: center;">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎯</div>
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;"></div>
         <div class="stat-number" style="font-size: 2.5rem; font-weight: bold; color: #667eea;">{{ completed_milestones|default:"0" }}</div>
         <p style="color: #666; margin-top: 0.5rem;">Milestones Completed</p>
     </div>
     
     <div class="card" style="text-align: center;">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">👥</div>
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;"></div>
         <div class="stat-number" style="font-size: 2.5rem; font-weight: bold; color: #667eea;">{{ active_researchers|default:"0" }}</div>
         <p style="color: #666; margin-top: 0.5rem;">Active Researchers</p>
     </div>
@@ -38,17 +38,17 @@
 
 <!-- Quick Actions -->
 <div class="card" style="margin-bottom: 2rem;">
-    <h2 style="margin-bottom: 1.5rem; color: #333;">🚀 Quick Actions</h2>
+    <h2 style="margin-bottom: 1.5rem; color: #333;">Quick Actions</h2>
     <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="/repository/upload/" class="btn btn-primary">📤 Upload Dataset</a>
-        <a href="/repository/" class="btn btn-primary" style="background: linear-gradient(135deg, #84fab0, #8fd3f4);">📁 Browse Datasets</a>
-        <a href="/collaboration/" class="btn btn-primary" style="background: linear-gradient(135deg, #a1c4fd, #c2e9fb);">💬 Join Workspace</a>
+        <a href="/repository/upload/" class="btn btn-primary">Upload Repository</a>
+        <a href="/repository/" class="btn btn-primary" style="background: linear-gradient(135deg, #84fab0, #8fd3f4);">Browse Repositories</a>
+        <a href="/collaboration/" class="btn btn-primary" style="background: linear-gradient(135deg, #a1c4fd, #c2e9fb);">Join Collaboration</a>
     </div>
 </div>
 
-<!-- Recent Datasets -->
+<!-- Recent Repositories -->
 <div class="card">
-    <h2 style="margin-bottom: 1.5rem; color: #333;">📋 Recent Datasets</h2>
+    <h2 style="margin-bottom: 1.5rem; color: #333;">Recent Repositories</h2>
     
     {% if recent_datasets %}
     <div style="overflow-x: auto;">
@@ -87,9 +87,9 @@
     </div>
     {% else %}
     <div style="text-align: center; padding: 3rem; color: #999;">
-        <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
-        <p>No datasets uploaded yet. Be the first to upload!</p>
-        <a href="/repository/upload/" class="btn btn-primary" style="margin-top: 1rem;">Upload Dataset</a>
+        <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
+        <p>No repositories uploaded yet. Be the first to upload!</p>
+        <a href="/repository/upload/" class="btn btn-primary" style="margin-top: 1rem;">Upload Repository</a>
     </div>
     {% endif %}
 </div>
@@ -97,19 +97,19 @@
 <!-- Features Section -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
     <div class="card">
-        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔬</div>
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;"></div>
         <h3 style="margin-bottom: 0.5rem;">Data Repository</h3>
         <p style="color: #666; line-height: 1.6;">Upload, manage, and share research datasets with version control and automated DOI assignment.</p>
     </div>
     
     <div class="card">
-        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🤝</div>
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;"></div>
         <h3 style="margin-bottom: 0.5rem;">Collaboration</h3>
         <p style="color: #666; line-height: 1.6;">Work together with researchers across 7 IUC domains in shared workspaces.</p>
     </div>
     
     <div class="card">
-        <div style="font-size: 2.5rem; margin-bottom: 1rem;">📈</div>
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;"></div>
         <h3 style="margin-bottom: 0.5rem;">Research Tracking</h3>
         <p style="color: #666; line-height: 1.6;">Track publications, conference papers, and PhD completions against milestones.</p>
     </div>

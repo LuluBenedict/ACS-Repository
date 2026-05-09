@@ -244,18 +244,18 @@
             </a>
             <div class="nav-links">
                 {% if user.is_authenticated %}
-                    <a href="/">🏠 Home</a>
-                    <a href="/repository/">📁 Datasets</a>
-                    <a href="/collaboration/">🤝 Workspaces</a>
-                    <a href="/tracking/">📊 Tracking</a>
-                    <a href="/admin/">⚙️ Admin</a>
+                    <a href="/">Home</a>
+                    <a href="/repository/">Repository</a>
+                    <a href="/collaboration/">Collaboration</a>
+                    <a href="/tracking/">Research</a>
+                    <a href="/admin/">Admin</a>
                     <div class="user-info">
-                        <span>👋 {{ user.username }}</span>
-                        <a href="/accounts/logout/" class="btn-logout">🚪 Logout</a>
+                        <span>{{ user.username }}</span>
+                        <a href="/accounts/logout/" class="btn-logout">Logout</a>
                     </div>
                 {% else %}
-                    <a href="/accounts/login/" class="btn-login">🔐 Login</a>
-                    <a href="/accounts/register/" class="btn-register">📝 Register</a>
+                    <a href="/accounts/login/" class="btn-login">Login</a>
+                    <a href="/accounts/register/" class="btn-register">Register</a>
                 {% endif %}
             </div>
         </div>
@@ -277,7 +277,7 @@
     </div>
 
     <footer class="footer">
-        <p>&copy; 2025 African Centre for Sustainable Cities Studies | IUC Programme</p>
+        <p>&copy; 2026 African Centre for Sustainable Cities Studies | IUC Programme</p>
         <p style="margin-top: 0.5rem; font-size: 0.875rem;">Advancing Sustainable Urban Development in Africa</p>
     </footer>
 </body>
