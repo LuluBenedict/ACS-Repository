@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="color: #333;">My Profile</h1>
+    </div>
+
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+        <label style="color: #999;">Username</label>
+        <p style="font-size: 1.1rem; font-weight: 500;">{{ user.username }}</p>
+    </div>
+
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+        <label style="color: #999;">Email</label>
+        <p style="font-size: 1.1rem; font-weight: 500;">{{ user.email }}</p>
+    </div>
+
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+        <label style="color: #999;">Role</label>
+        <p style="font-size: 1.1rem; font-weight: 500;">
+            {% if profile.role == 'RESEARCHER' %}Researcher
+            {% elif profile.role == 'STUDENT' %}PhD Student
+            {% elif profile.role == 'MANAGER' %}Manager
+            {% elif profile.role == 'PARTNER' %}Flemish Partner
+            {% elif profile.role == 'REVIEWER' %}External Reviewer
+            {% else %}{{ profile.role }}{% endif %}
+        </p>
+    </div>
+
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+        <label style="color: #999;">Research Domain</label>
+        <p style="font-size: 1.1rem; font-weight: 500;">
+            {% if profile.research_domain == 'WATER' %}Urban Water Management
+            {% elif profile.research_domain == 'ENERGY' %}Energy Systems
+            {% elif profile.research_domain == 'WASTE' %}Waste Management
+            {% elif profile.research_domain == 'TRANSPORT' %}Transport & Mobility
+            {% elif profile.research_domain == 'FOOD' %}Food Systems
+            {% elif profile.research_domain == 'BIODIVERSITY' %}Biodiversity
+            {% elif profile.research_domain == 'GOVERNANCE' %}Governance & Policy
+            {% else %}{{ profile.research_domain }}{% endif %}
+        </p>
+    </div>
+
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+        <label style="color: #999;">Institution</label>
+        <p style="font-size: 1.1rem; font-weight: 500;">{{ profile.institution|default:"Not specified" }}</p>
+    </div>
+
+    <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+        <label style="color: #999;">Phone</label>
+        <p style="font-size: 1.1rem; font-weight: 500;">{{ profile.phone|default:"Not specified" }}</p>
+    </div>
+
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="/" class="btn btn-primary">Back to Home</a>
+        <a href="/accounts/logout/" class="btn" style="background: #dc3545;">Logout</a>
+    </div>
+</div>
+{% endblock %}

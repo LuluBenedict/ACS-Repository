@@ -1,297 +1,513 @@
-{% extends 'base.html' %}
-
-{% block content %}
-<!-- Dashboard Header -->
-<div class="hero" style="text-align: center; padding: 2rem; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 20px; color: white; margin-bottom: 2rem;">
-    <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Research Progress Dashboard</h1>
-    <p style="opacity: 0.95;">Track publications, milestones, and research outputs</p>
-</div>
-
-<!-- Stats Overview -->
-<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-    <div class="card" style="text-align: center;">
-        <div style="font-size: 2rem;"></div>
-        <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ total_datasets|default:"0" }}</div>
-        <p style="color: #666;">Total Datasets</p>
-    </div>
-    <div class="card" style="text-align: center;">
-        <div style="font-size: 2rem;"></div>
-        <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ total_publications|default:"0" }}</div>
-        <p style="color: #666;">Publications</p>
-    </div>
-    <div class="card" style="text-align: center;">
-        <div style="font-size: 2rem;"></div>
-        <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ total_phd|default:"0" }}</div>
-        <p style="color: #666;">PhD Completions</p>
-    </div>
-    <div class="card" style="text-align: center;">
-        <div style="font-size: 2rem;"></div>
-        <div class="stat-number" style="font-size: 2rem; font-weight: bold; color: #667eea;">{{ completed_milestones|default:"0" }}</div>
-        <p style="color: #666;">Milestones Completed</p>
-    </div>
-</div>
-
-<!-- Progress Overview -->
-<div class="card" style="margin-bottom: 2rem;">
-    <h2 style="color: #333; margin-bottom: 1.5rem;">Overall Progress</h2>
-    
-    <div style="margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-            <span style="color: #666;">IUC Programme Progress</span>
-            <span style="color: #667eea; font-weight: bold;">{{ overall_progress|default:"65" }}%</span>
-        </div>
-        <div style="background: #e0e0e0; border-radius: 10px; overflow: hidden; height: 30px;">
-            <div style="background: linear-gradient(135deg, #667eea, #764ba2); width: {{ overall_progress|default:"65" }}%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.875rem;">
-                {{ overall_progress|default:"65" }}%
-            </div>
-        </div>
-    </div>
-    
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
-        <div>
-            <span style="color: #999; font-size: 0.875rem;">Target Datasets</span>
-            <p style="color: #333; font-weight: bold;">50</p>
-        </div>
-        <div>
-            <span style="color: #999; font-size: 0.875rem;">Target Publications</span>
-            <p style="color: #333; font-weight: bold;">25</p>
-        </div>
-        <div>
-            <span style="color: #999; font-size: 0.875rem;">Target PhDs</span>
-            <p style="color: #333; font-weight: bold;">10</p>
-        </div>
-        <div>
-            <span style="color: #999; font-size: 0.875rem;">Remaining Time</span>
-            <p style="color: #333; font-weight: bold;">6 months</p>
-        </div>
-    </div>
-</div>
-
-<!-- Milestones Section -->
-<div class="card" style="margin-bottom: 2rem;">
-    <h2 style="color: #333; margin-bottom: 1.5rem;">IUC Programme Milestones</h2>
-    
-    {% if milestones %}
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-        {% for milestone in milestones %}
-        <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem; transition: all 0.3s;" onmouseover="this.style.borderColor='#667eea'">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                <div style="flex: 1;">
-                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-                        {% if milestone.is_completed %}
-                            <span style="font-size: 1.25rem;"></span>
-                        {% else %}
-                            <span style="font-size: 1.25rem;"></span>
-                        {% endif %}
-                        <h3 style="color: #333;">{{ milestone.title }}</h3>
-                    </div>
-                    <p style="color: #666; margin-bottom: 0.5rem;">{{ milestone.description|default:"No description" }}</p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
-                        <span style="color: #999; font-size: 0.875rem;">Target: {{ milestone.target_date }}</span>
-                        {% if milestone.is_completed %}
-                            <span style="color: #28a745; font-size: 0.875rem;">Completed on {{ milestone.completed_date }}</span>
-                        {% endif %}
-                    </div>
-                </div>
-                <div>
-                    {% if not milestone.is_completed %}
-                        <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Mark Complete</button>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <!-- Progress bar for milestone -->
-            <div style="margin-top: 1rem;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
-                    <span style="color: #999; font-size: 0.75rem;">Progress</span>
-                    <span style="color: #999; font-size: 0.75rem;">{{ milestone.progress|default:"0" }}%</span>
-                </div>
-                <div style="background: #e0e0e0; border-radius: 5px; overflow: hidden; height: 6px;">
-                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); width: {{ milestone.progress|default:"0" }}%; height: 100%;"></div>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div style="text-align: center; padding: 3rem;">
-        <div style="font-size: 3rem;"></div>
-        <p style="color: #999;">No milestones defined yet</p>
-        <button class="btn btn-primary" style="margin-top: 1rem;">Create Milestone</button>
-    </div>
-    {% endif %}
-</div>
-
-<!-- Research Outputs Section -->
-<div class="card" style="margin-bottom: 2rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-        <h2 style="color: #333;">Research Outputs</h2>
-        <button class="btn btn-primary" onclick="showAddOutputModal()">Add Output</button>
-    </div>
-    
-    <!-- Charts Section -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-        <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem;">
-            <h4 style="color: #333; margin-bottom: 1rem;">Outputs by Type</h4>
-            <div style="text-align: center;">
-                <div style="font-size: 3rem;"></div>
-                <canvas id="outputsChart" style="max-height: 200px;"></canvas>
-            </div>
-        </div>
-        
-        <div style="border: 1px solid #e0e0e0; border-radius: 10px; padding: 1rem;">
-            <h4 style="color: #333; margin-bottom: 1rem;">Top Contributors</h4>
-            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span>Dr. Smith</span>
-                    <span style="color: #667eea; font-weight: bold;">12 outputs</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span>Prof. Johnson</span>
-                    <span style="color: #667eea; font-weight: bold;">8 outputs</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span> Dr. Williams</span>
-                    <span style="color: #667eea; font-weight: bold;">5 outputs</span>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Outputs Table -->
-    <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr style="background: #f8f9fa; border-bottom: 2px solid #e0e0e0;">
-                    <th style="padding: 1rem; text-align: left;">Title</th>
-                    <th style="padding: 1rem; text-align: left;">Type</th>
-                    <th style="padding: 1rem; text-align: left;">Status</th>
-                    <th style="padding: 1rem; text-align: left;">Date</th>
-                    <th style="padding: 1rem; text-align: left;">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr style="border-bottom: 1px solid #e0e0e0;">
-                    <td style="padding: 1rem;">
-                        <strong>Urban Water Quality Assessment</strong>
-                        <br>
-                        <small style="color: #999;">Journal Publication</small>
-                    </td>
-                    <td style="padding: 1rem;">
-                        <span style="background: rgba(102,126,234,0.1); color: #667eea; padding: 0.25rem 0.5rem; border-radius: 5px;">Publication</span>
-                    </td>
-                    <td style="padding: 1rem;">
-                        <span style="background: #d4edda; color: #155724; padding: 0.25rem 0.5rem; border-radius: 5px;">Published</span>
-                    </td>
-                    <td style="padding: 1rem;">2025-03-15</td>
-                    <td style="padding: 1rem;">
-                        <a href="#" style="color: #667eea; text-decoration: none;">View →</a>
-                    </td>
-                 </tr>
-                <tr style="border-bottom: 1px solid #e0e0e0;">
-                    <td style="padding: 1rem;">
-                        <strong>Sustainable Energy Systems</strong>
-                        <br>
-                        <small style="color: #999;">PhD Thesis</small>
-                    </td>
-                    <td style="padding: 1rem;">
-                        <span style="background: rgba(102,126,234,0.1); color: #667eea; padding: 0.25rem 0.5rem; border-radius: 5px;">PhD</span>
-                    </td>
-                    <td style="padding: 1rem;">
-                        <span style="background: #fff3cd; color: #856404; padding: 0.25rem 0.5rem; border-radius: 5px;">In Progress</span>
-                    </td>
-                    <td style="padding: 1rem;">2025-06-30</td>
-                    <td style="padding: 1rem;">
-                        <a href="#" style="color: #667eea; text-decoration: none;">View →</a>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Add Output Modal -->
-<div id="addOutputModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-    <div class="card" style="max-width: 500px; margin: 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <h2 style="color: #333;">Add Research Output</h2>
-            <button onclick="hideAddOutputModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
-        </div>
-        
-        <form method="POST">
-            {% csrf_token %}
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label style="display: block; margin-bottom: 0.5rem;">Title</label>
-                <input type="text" name="title" required style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
-            </div>
-            
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label style="display: block; margin-bottom: 0.5rem;">Output Type</label>
-                <select name="output_type" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
-                    <option value="PUBLICATION">Journal Publication</option>
-                    <option value="CONFERENCE">Conference Paper</option>
-                    <option value="PHD">PhD Completion</option>
-                </select>
-            </div>
-            
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label style="display: block; margin-bottom: 0.5rem;">Status</label>
-                <select name="status" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
-                    <option value="PLANNED">Planned</option>
-                    <option value="IN_PROGRESS">In Progress</option>
-                    <option value="COMPLETED">Completed</option>
-                </select>
-            </div>
-            
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label style="display: block; margin-bottom: 0.5rem;">Completion Date</label>
-                <input type="date" name="completion_date" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
-            </div>
-            
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Output</button>
-        </form>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    function showAddOutputModal() {
-        document.getElementById('addOutputModal').style.display = 'flex';
-    }
-    
-    function hideAddOutputModal() {
-        document.getElementById('addOutputModal').style.display = 'none';
-    }
-    
-    window.onclick = function(event) {
-        const modal = document.getElementById('addOutputModal');
-        if (event.target == modal) {
-            modal.style.display = 'none';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACS Research Hub - Research Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-    }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            margin-left: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #333;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 30px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .milestone-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .milestone-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-in-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-not-started {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .mt-2 {
+            margin-top: 1rem;
+        }
+        
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-muted {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">ACS Research Hub</div>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="/">Home</a>
+                <a href="/repository/">Repository</a>
+                <a href="/collaboration/">Collaboration</a>
+                <span>Hi, {{ user.username }}</span>
+                <a href="/accounts/logout/">Logout</a>
+            {% else %}
+                <a href="/accounts/login/">Login</a>
+                <a href="/accounts/register/">Register</a>
+            {% endif %}
+        </div>
+    </nav>
     
-    // Chart for outputs
-    const ctx = document.getElementById('outputsChart')?.getContext('2d');
-    if (ctx) {
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Publications', 'Conference Papers', 'PhD Completions'],
-                datasets: [{
-                    data: [12, 8, 5],
-                    backgroundColor: ['#667eea', '#764ba2', '#84fab0'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" style="padding: 1rem; border-radius: 10px; margin-bottom: 1rem; background: #d4edda; color: #155724;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <!-- Hero Section -->
+        <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 20px; color: white; margin-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Research Progress Dashboard</h1>
+            <p>Track publications, milestones, and research outputs</p>
+        </div>
+        
+        <!-- Stats Section -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_datasets }}</div>
+        <p>Total Datasets</p>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_publications }}</div>
+        <p>Publications</p>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_phd }}</div>
+        <p>PhD Completions</p>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ completed_milestones }}/{{ total_milestones }}</div>
+        <p>Milestones</p>
+    </div>
+</div>
+        <!-- Overall Progress Section -->
+<div class="card">
+    <h2> Overall Progress</h2>
+    <div class="flex-between" style="margin: 1rem 0 0.5rem 0;">
+        <span>IUC Programme Progress</span>
+        <span style="color: #667eea; font-weight: bold;">{{ overall_progress }}%</span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ overall_progress }}%;">
+            {{ overall_progress }}%
+        </div>
+    </div>
+    
+    <div class="stats-grid" style="margin-top: 1.5rem;">
+        <div>
+            <span class="text-muted">Target Datasets</span>
+            <p style="font-weight: bold; font-size: 1.25rem;">50</p>
+        </div>
+        <div>
+            <span class="text-muted">Target Publications</span>
+            <p style="font-weight: bold; font-size: 1.25rem;">25</p>
+        </div>
+        <div>
+            <span class="text-muted">Target PhDs</span>
+            <p style="font-weight: bold; font-size: 1.25rem;">10</p>
+        </div>
+        <div>
+            <span class="text-muted">Remaining Time</span>
+            <p style="font-weight: bold; font-size: 1.25rem;">6 months</p>
+        </div>
+    </div>
+</div>
+        
+        <!-- Milestones Section -->
+        <div class="card">
+            <div class="flex-between">
+                <h2>IUC Programme Milestones</h2>
+                <button class="btn" onclick="showCreateModal()">Create Milestone</button>
+            </div>
+            
+            {% if milestones %}
+                {% for milestone in milestones %}
+                <div class="milestone-card">
+                    <div class="flex-between">
+                        <div>
+                            <div class="flex-between" style="gap: 1rem;">
+                                {% if milestone.is_completed %}
+                                    <span style="font-size: 1.5rem;"></span>
+                                {% else %}
+                                    <span style="font-size: 1.5rem;"></span>
+                                {% endif %}
+                                <h3 style="color: #333;">{{ milestone.title }}</h3>
+                            </div>
+                            <p class="text-muted" style="margin-top: 0.5rem;">{{ milestone.description|default:"No description" }}</p>
+                            <div class="flex-between" style="margin-top: 0.5rem; gap: 1rem; flex-wrap: wrap;">
+                                <span class="text-muted">Target: {{ milestone.target_date }}</span>
+                                <span>{{ milestone.get_iuc_domain_display }}</span>
+                                <span class="status-badge 
+                                    {% if milestone.is_completed %}status-completed
+                                    {% elif milestone.status == 'IN_PROGRESS' %}status-in-progress
+                                    {% else %}status-not-started{% endif %}">
+                                    {{ milestone.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <select onchange="updateStatus({{ milestone.id }}, this.value)" class="btn-small" style="padding: 0.5rem; border-radius: 8px;">
+                                <option value="NOT_STARTED" {% if milestone.status == 'NOT_STARTED' %}selected{% endif %}>Not Started</option>
+                                <option value="IN_PROGRESS" {% if milestone.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                                <option value="COMPLETED" {% if milestone.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                <option value="DELAYED" {% if milestone.status == 'DELAYED' %}selected{% endif %}>Delayed</option>
+                            </select>
+                            <button onclick="deleteMilestone({{ milestone.id }})" class="btn btn-small btn-danger" style="margin-left: 0.5rem;">Delete</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Milestone Progress -->
+                    <div style="margin-top: 1rem;">
+                        <div class="flex-between" style="margin-bottom: 0.25rem;">
+                            <span class="text-muted">Progress</span>
+                            <span class="text-muted">{{ milestone.progress }}%</span>
+                        </div>
+                        <div class="progress-bar" style="height: 6px;">
+                            <div class="progress-fill" style="width: {{ milestone.progress }}%; height: 6px;"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center" style="padding: 3rem;">
+                    <h3 style="color: #333;">No Milestones Defined Yet</h3>
+                    <p class="text-muted" style="margin-bottom: 1.5rem;">Create your first milestone to start tracking progress</p>
+                    <button class="btn" onclick="showCreateModal()">Create Milestone</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Create Milestone Modal -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <div class="flex-between" style="margin-bottom: 1.5rem;">
+                <h2>Create New Milestone</h2>
+                <button onclick="hideCreateModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            
+            <form method="POST" action="/tracking/create/">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Milestone Title *</label>
+                    <input type="text" name="title" required placeholder="e.g., Complete Phase 1 Research">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="3" placeholder="Describe the milestone..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>IUC Domain</label>
+                    <select name="iuc_domain">
+                        <option value="WATER">Urban Water Management</option>
+                        <option value="ENERGY">Energy Systems</option>
+                        <option value="WASTE">Waste Management</option>
+                        <option value="TRANSPORT">Transport & Mobility</option>
+                        <option value="FOOD">Food Systems</option>
+                        <option value="BIODIVERSITY">Biodiversity</option>
+                        <option value="GOVERNANCE">Governance & Policy</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Target Date *</label>
+                    <input type="date" name="target_date" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="NOT_STARTED">Not Started</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="DELAYED">Delayed</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Create Milestone</button>
+            </form>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <p>&copy; 2026 African Centre for Sustainable Cities Studies | IUC Programme</p>
+    </footer>
+    
+    <script>
+        function showCreateModal() {
+            document.getElementById('createModal').style.display = 'flex';
+        }
+        
+        function hideCreateModal() {
+            document.getElementById('createModal').style.display = 'none';
+        }
+        
+        function updateStatus(milestoneId, status) {
+            fetch(`/tracking/${milestoneId}/update/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: `status=${status}`
+            }).then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                }
+            });
+        }
+        
+        function deleteMilestone(milestoneId) {
+            if (confirm('Are you sure you want to delete this milestone?')) {
+                fetch(`/tracking/${milestoneId}/delete/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    }
+                });
+            }
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
                     }
                 }
             }
-        });
-    }
-</script>
-{% endblock %}
+            return cookieValue;
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('createModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
