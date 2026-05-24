@@ -21,7 +21,6 @@
         <p style="font-size: 1.1rem; font-weight: 500;">
             {% if profile.role == 'RESEARCHER' %}Researcher
             {% elif profile.role == 'STUDENT' %}PhD Student
-            {% elif profile.role == 'MANAGER' %}Manager
             {% elif profile.role == 'PARTNER' %}Flemish Partner
             {% elif profile.role == 'REVIEWER' %}External Reviewer
             {% else %}{{ profile.role }}{% endif %}

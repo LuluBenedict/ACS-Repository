@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .btn { background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Welcome to ACS Research Hub! </h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ user.username }},</p>
+            <p>Your account has been successfully created on the ACS Research Data Management Platform.</p>
+            <p>You can now:</p>
+            <ul>
+                <li> Upload and share research datasets</li>
+                <li> Collaborate with researchers across 7 IUC domains</li>
+                <li>Track research outputs and milestones</li>
+            </ul>
+            <p>
+                <a href="http://127.0.0.1:8000/" class="btn">Get Started</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

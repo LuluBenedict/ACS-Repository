@@ -3,6 +3,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.models import User
+from utils.email_utils import send_welcome_email
 from .models import Profile
 
 def register_view(request):
@@ -44,9 +45,15 @@ def register_view(request):
         profile.phone = phone
         profile.save()
         
+        # Send welcome email
+        try:
+            send_welcome_email(user)
+        except Exception as e:
+            print(f"Welcome email error: {e}")
+        
         # Log the user in
         login(request, user)
-        messages.success(request, f'Welcome {username}! Your account has been created.')
+        messages.success(request, f'Welcome {username}! Your account has been created. A welcome email has been sent to {email}')
         
         # Redirect based on role
         if role == 'MANAGER':

@@ -2,11 +2,65 @@
 
 {% block content %}
 <div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
-        <h1 style="color: #333;">Research Repositories</h1>
-        <a href="/repository/upload/" class="btn btn-primary">Upload New Repository</a>
+    <div class="flex-between" style="margin-bottom: 1.5rem;">
+        <h1> Research Datasets</h1>
+        <a href="/repository/upload/" class="btn btn-primary"> Upload New Dataset</a>
     </div>
     
+    <!-- Search and Filter Section -->
+    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 15px; margin-bottom: 1.5rem;">
+        <form method="GET" action="/repository/">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <!-- Search Input -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Search</label>
+                    <input type="text" name="search" value="{{ search_query }}" 
+                           placeholder="Search by title, description, keywords..."
+                           style="width: 100%; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 10px;">
+                </div>
+                
+                <!-- Domain Filter -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;"> Domain</label>
+                    <select name="domain" style="width: 100%; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 10px;">
+                        <option value="all">All Domains</option>
+                        {% for code, name in domains %}
+                        <option value="{{ code }}" {% if domain_filter == code %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Sort By -->
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Sort By</label>
+                    <select name="sort" style="width: 100%; padding: 0.75rem; border: 1px solid #e0e0e0; border-radius: 10px;">
+                        <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Latest First</option>
+                        <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
+                        <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                        <option value="-title" {% if sort_by == '-title' %}selected{% endif %}>Title (Z-A)</option>
+                        <option value="-downloads" {% if sort_by == '-downloads' %}selected{% endif %}>Most Downloaded</option>
+                    </select>
+                </div>
+                
+                <!-- Submit Button -->
+                <div style="display: flex; align-items: end;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Apply Filters</button>
+                </div>
+            </div>
+        </form>
+        
+        <!-- Clear Filters -->
+        {% if search_query or domain_filter %}
+        <div style="margin-top: 1rem; text-align: center;">
+            <a href="/repository/" class="btn btn-secondary" style="background: #6c757d;">Clear All Filters</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Results Count -->
+    <p style="margin-bottom: 1rem; color: #666;">Found <strong>{{ datasets.count }}</strong> datasets</p>
+    
+    <!-- Datasets Table -->
     <div style="overflow-x: auto;">
         <table style="width: 100%; border-collapse: collapse;">
             <thead>
@@ -21,7 +75,7 @@
             </thead>
             <tbody>
                 {% for dataset in datasets %}
-                <tr style="border-bottom: 1px solid #e0e0e0; transition: background 0.3s;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='white'">
+                <tr style="border-bottom: 1px solid #e0e0e0;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='white'">
                     <td style="padding: 1rem;">
                         <strong>{{ dataset.title }}</strong>
                         <br>
@@ -29,22 +83,22 @@
                     </td>
                     <td style="padding: 1rem;">
                         <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
-                            {{ dataset.get_domain_display|default:dataset.domain }}
+                            {{ dataset.get_domain_display }}
                         </span>
                     </td>
                     <td style="padding: 1rem;">{{ dataset.uploaded_by.username }}</td>
-                    <td style="padding: 1rem; text-align: center;">{{ dataset.downloads|default:"0" }}</td>
+                    <td style="padding: 1rem; text-align: center;">{{ dataset.downloads }}</td>
                     <td style="padding: 1rem;">{{ dataset.created_at|date:"Y-m-d" }}</td>
                     <td style="padding: 1rem;">
-                        <a href="/repository/{{ dataset.id }}/" style="color: #667eea; text-decoration: none;">View Details →</a>
+                        <a href="/repository/{{ dataset.id }}/" style="color: #667eea; text-decoration: none;">View →</a>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="6" style="text-align: center; padding: 3rem; color: #999;">
                         <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
-                        <p>No repositories uploaded yet.</p>
-                        <a href="/repository/upload/" class="btn btn-primary" style="margin-top: 1rem;">Upload First Repository</a>
+                        <p>No datasets found matching your criteria.</p>
+                        <a href="/repository/" class="btn btn-primary" style="margin-top: 1rem;">Clear Filters</a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -52,4 +106,14 @@
         </table>
     </div>
 </div>
+
+<style>
+    .flex-between {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+</style>
 {% endblock %}

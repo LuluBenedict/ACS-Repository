@@ -7,4 +7,6 @@ urlpatterns = [
     path('<int:pk>/', views.workspace_detail, name='workspace_detail'),
     path('<int:pk>/upload/', views.upload_document, name='upload_document'),
     path('<int:pk>/invite/', views.invite_member, name='invite_member'),
+    path('<int:workspace_id>/comments/<int:document_id>/', views.add_comment, name='add_comment'),
+    path('<int:workspace_id>/comments/<int:document_id>/<int:comment_id>/delete/', views.delete_comment, name='delete_comment'),
 ]

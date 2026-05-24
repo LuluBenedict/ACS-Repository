@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Workspace, Document
 from django.contrib.auth.models import User
+from utils.email_utils import send_invitation_email
 
 @login_required
 def workspace_list(request):
@@ -85,3 +86,39 @@ def invite_member(request, pk):
             messages.error(request, f'User "{username}" does not exist')
     
     return redirect(f'/collaboration/{pk}/')
+# ========== COMMENT FUNCTIONS ==========
+@login_required
+def add_comment(request, workspace_id, document_id):
+    """Add a comment to a document"""
+    workspace = get_object_or_404(Workspace, pk=workspace_id)
+    document = get_object_or_404(Document, pk=document_id, workspace=workspace)
+    
+    if request.method == 'POST':
+        comment_text = request.POST.get('comment')
+        
+        if comment_text:
+            DocumentComment.objects.create(
+                document=document,
+                user=request.user,
+                comment=comment_text
+            )
+            messages.success(request, 'Comment added successfully!')
+        else:
+            messages.error(request, 'Comment cannot be empty')
+    
+    return redirect(f'/collaboration/{workspace_id}/')
+
+
+@login_required
+def delete_comment(request, workspace_id, document_id, comment_id):
+    """Delete a comment"""
+    comment = get_object_or_404(DocumentComment, pk=comment_id)
+    
+    # Only the comment owner or workspace owner can delete
+    if comment.user == request.user or comment.document.workspace.created_by == request.user:
+        comment.delete()
+        messages.success(request, 'Comment deleted successfully!')
+    else:
+        messages.error(request, 'You do not have permission to delete this comment')
+    
+    return redirect(f'/collaboration/{workspace_id}/')

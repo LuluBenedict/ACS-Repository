@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .btn { background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Workspace Invitation 🤝</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ invited_user.username }},</p>
+            <p><strong>{{ invited_by.username }}</strong> has invited you to join the workspace:</p>
+            <h2>{{ workspace.name }}</h2>
+            <p>{{ workspace.description }}</p>
+            <p>
+                <a href="http://127.0.0.1:8000{{ workspace_url }}" class="btn">Join Workspace</a>
+            </p>
+            <p>If the button doesn't work, copy and paste this link:</p>
+            <p>http://127.0.0.1:8000{{ workspace_url }}</p>
+        </div>
+    </div>
+</body>
+</html>
